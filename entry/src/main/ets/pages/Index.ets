@@ -1,12 +1,12 @@
 import router from '@ohos.router'
 
-// 定义图标结构，包含背景和前景资源
+// 图标结构
 interface CustomIcon {
   background: string
   foreground: string
 }
 
-// 定义列表项结构，包含自定义图标
+// 列表项结构
 interface ComponentItem {
   title: string
   description: string
@@ -22,7 +22,7 @@ struct Index {
       title: 'Flex',
       description: 'Flex 布局学习',
       icon: {
-        background: 'Cyan216',
+        background: 'cyan216',
         foreground: 'bell'
       },
       route: 'view/FlexPage'
@@ -31,7 +31,7 @@ struct Index {
       title: 'Column',
       description: 'Column 布局学习',
       icon: {
-        background: 'Orange216',
+        background: 'orange216',
         foreground: 'picture'
       },
       route: 'pages/ColumnPage'
@@ -40,7 +40,7 @@ struct Index {
       title: 'Row',
       description: 'Row 布局学习',
       icon: {
-        background: 'Pink216',
+        background: 'pink216',
         foreground: 'location'
       },
       route: 'pages/RowPage'
@@ -49,12 +49,25 @@ struct Index {
       title: 'Stack',
       description: 'Stack 布局学习',
       icon: {
-        background: 'Purple216',
+        background: 'purple216',
         foreground: 'comment'
       },
       route: 'pages/StackPage'
     }
   ]
+
+  // 安全获取资源的方法
+  private getImageResource(resourceName: string): Resource {
+    try {
+      // 尝试直接获取资源
+      const resource = $r(`app.media.${resourceName}`);
+      return resource;
+    } catch (error) {
+      console.error(`资源 ${resourceName} 不存在:`, error);
+      // 返回一个默认资源作为备选
+      return $r('app.media.cyan216');
+    }
+  }
 
   build() {
     Column() {
@@ -68,23 +81,31 @@ struct Index {
         ForEach(this.componentList, (item: ComponentItem) => {
           ListItem() {
             Row({ space: 15 }) {
-              // 分层图片显示
+              // 改进的分层图片显示
               Stack() {
-                // 背景图片
-                Image($r(`app.media.${item.icon.background}`))
+                // 背景图片 - 使用安全获取资源的方法
+                Image(this.getImageResource(item.icon.background))
                   .width(40)
                   .height(40)
                   .objectFit(ImageFit.Cover)
                   .borderRadius(8)
+                  .onError((error) => {
+                    console.error(`背景图 ${item.icon.background} 加载失败:`, error);
+                  })
 
-                // 前景图标
-                Image($r(`app.media.${item.icon.foreground}`))
+                // 前景图标 - 使用安全获取资源的方法
+                Image(this.getImageResource(item.icon.foreground))
                   .width(24)
                   .height(24)
                   .objectFit(ImageFit.Contain)
+                  .onError((error) => {
+                    console.error(`前景图 ${item.icon.foreground} 加载失败:`, error);
+                  })
               }
               .width(40)
               .height(40)
+              .align(Alignment.Center)
+              .backgroundColor('#f0f0f0')
 
               Column({ space: 5 }) {
                 Text(item.title)
@@ -105,7 +126,7 @@ struct Index {
                 .width(24)
                 .height(24)
                 .objectFit(ImageFit.Contain)
-                .opacity(0.6) // 轻微透明，不喧宾夺主
+                .opacity(0.6)
             }
             .width('100%')
             .padding(20)
@@ -131,7 +152,7 @@ struct Index {
       .padding({ left: 20, right: 20, bottom: 20 })
     }
     .height('100%')
-    .backgroundColor('#F2F2F7')
+    .backgroundColor('#ffededf3')
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 }
