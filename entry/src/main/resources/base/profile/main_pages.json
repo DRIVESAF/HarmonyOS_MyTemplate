@@ -1,0 +1,9 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/FlexPage",
+    "pages/ColumnPage",
+    "pages/RowPage",
+    "pages/StackPage"
+  ]
+}
